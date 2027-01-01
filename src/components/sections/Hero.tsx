@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { useModal } from '@/components/ui/ModalProvider'
 import { SmoothImage } from '@/components/ui/SmoothImage'
 import { Container } from '@/components/ui/Container'
 import { C } from '@/lib/constants'
@@ -11,7 +10,6 @@ import type { HeroSlide } from '@/types'
 export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroSectionContent }) {
   const copy = content ?? DEFAULT_SECTION_CONTENTS.hero
   const [slide, setSlide] = useState(0)
-  const { openModal } = useModal()
 
   useEffect(() => {
     const t = setInterval(() => setSlide(s => (s + 1) % slides.length), 5500)

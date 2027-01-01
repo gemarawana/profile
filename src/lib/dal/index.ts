@@ -12,7 +12,8 @@ async function createClient() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
   if (!url || !key) {
-    throw new Error('Missing Supabase config')
+    console.warn('Missing Supabase config; returning empty fallback data.')
+    return null
   }
 
   return createSupabaseClient(url, key, {
@@ -37,6 +38,7 @@ function handleQueryError(error: unknown, context: string): never {
 
 export async function getHeroSlides() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('hero_slides')
@@ -53,6 +55,7 @@ export async function getHeroSlides() {
 
 export async function getWhyCards() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('why_cards')
@@ -69,6 +72,7 @@ export async function getWhyCards() {
 
 export async function getActivities() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('activities')
@@ -85,6 +89,7 @@ export async function getActivities() {
 
 export async function getActivityBySlug(slug: string) {
   const supabase = await createClient()
+  if (!supabase) return null
 
   const { data, error } = await supabase
     .from('activities')
@@ -103,6 +108,7 @@ export async function getActivityBySlug(slug: string) {
 
 export async function getJourneySteps() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('journey_steps')
@@ -119,6 +125,7 @@ export async function getJourneySteps() {
 
 export async function getGalleryItems() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('gallery_items')
@@ -135,6 +142,7 @@ export async function getGalleryItems() {
 
 export async function getMemberStories() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('member_stories')
@@ -151,6 +159,7 @@ export async function getMemberStories() {
 
 export async function getArticles() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('articles')
@@ -167,6 +176,7 @@ export async function getArticles() {
 
 export async function getFeaturedArticle() {
   const supabase = await createClient()
+  if (!supabase) return null
 
   const { data, error } = await supabase
     .from('articles')
@@ -201,6 +211,7 @@ export async function getFeaturedArticle() {
 
 export async function getArticleBySlug(slug: string) {
   const supabase = await createClient()
+  if (!supabase) return null
 
   const { data, error } = await supabase
     .from('articles')
@@ -219,6 +230,7 @@ export async function getArticleBySlug(slug: string) {
 
 export async function getOrganizationDivisions() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('organization_divisions')
@@ -235,6 +247,7 @@ export async function getOrganizationDivisions() {
 
 export async function getOrganizationMembers() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('organization_members')
@@ -251,6 +264,7 @@ export async function getOrganizationMembers() {
 
 export async function getHistoryMilestones() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('history_milestones')
@@ -267,6 +281,7 @@ export async function getHistoryMilestones() {
 
 export async function getFaqs() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('faqs')
@@ -283,6 +298,7 @@ export async function getFaqs() {
 
 export async function getImpactStatistics() {
   const supabase = await createClient()
+  if (!supabase) return []
 
   const { data, error } = await supabase
     .from('impact_statistics')
@@ -302,6 +318,7 @@ export async function getImpactStatistics() {
 
 export async function getSiteSettings(key: string): Promise<unknown> {
   const supabase = await createClient()
+  if (!supabase) return null
 
   const { data, error } = await supabase
     .from('site_settings')

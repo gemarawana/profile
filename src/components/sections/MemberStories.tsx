@@ -17,7 +17,6 @@ function Track({
   visibleCount,
   currentIndex,
   setCurrentIndex,
-  isTransitioning,
   onDragStart,
   onDragEnd,
   trackRef,
@@ -26,7 +25,6 @@ function Track({
   visibleCount: number
   currentIndex: number
   setCurrentIndex: (n: number | ((n: number) => number)) => void
-  isTransitioning: boolean
   onDragStart: (e: React.MouseEvent | React.TouchEvent) => void
   onDragEnd: () => void
   trackRef: React.RefObject<HTMLDivElement | null>
@@ -345,7 +343,6 @@ export function MemberStories({
             visibleCount={visibleCount}
             currentIndex={currentIndex}
             setCurrentIndex={setCurrentIndex}
-            isTransitioning={isTransitioning}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
             trackRef={trackRef}

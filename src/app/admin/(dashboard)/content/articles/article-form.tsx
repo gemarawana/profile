@@ -1,17 +1,30 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { TextField, TextAreaField, SelectField, CheckboxField } from '@/components/admin/FormFields'
 import { ImageUploadField } from '@/components/admin/ImagePicker'
-import { RichTextEditor } from '@/components/admin/RichTextEditor'
 import { Label } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { slugify } from '@/lib/utils'
 import type { Database } from '@/types/database.types'
 import type { ActionResult } from '@/lib/validations/cms'
+
+const RichTextEditor = dynamic(
+  () => import('@/components/admin/RichTextEditor').then(mod => mod.RichTextEditor),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="min-h-[560px] w-full animate-pulse rounded-2xl border border-[#E8E5E0] bg-white p-6"
+        aria-label="Memuat editor artikel"
+      />
+    ),
+  }
+)
 
 type Row = Database['public']['Tables']['articles']['Row']
 
@@ -38,6 +51,9 @@ export function ArticleForm({
     e.preventDefault()
     const form = e.currentTarget
     const formData = new FormData(form)
+    if (!formData.has('content')) {
+      formData.set('content', initial?.content ?? '')
+    }
 
     setError(undefined)
 

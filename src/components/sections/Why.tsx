@@ -48,7 +48,7 @@ function WhyCard({ card, delay }: { card: WhyCardType; delay: number }) {
       </div>
       <div
         className="mt-6 flex items-center gap-2 text-xs font-bold opacity-0 group-hover:opacity-100 transition-all duration-300"
-        style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+        style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}
       >
         Learn more
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="inline-block" style={{ marginLeft: 6 }} aria-hidden>

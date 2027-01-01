@@ -100,6 +100,7 @@ export async function createItem(
       parsed.data
     )
 
+    revalidatePath(`/artikel/${parsed.data.slug}`)
     revalidatePath(
       '/admin/content/articles'
     )
@@ -149,6 +150,7 @@ export async function updateItem(
       parsed.data
     )
 
+    revalidatePath(`/artikel/${parsed.data.slug}`)
     revalidatePath(
       '/admin/content/articles'
     )

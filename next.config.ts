@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     authInterrupts: true,
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',

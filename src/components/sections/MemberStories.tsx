@@ -148,21 +148,25 @@ export function MemberStories({
 
   /* Responsive visible cards */
   useEffect(() => {
+    const mdQuery = window.matchMedia('(min-width: 768px)')
+    const lgQuery = window.matchMedia('(min-width: 1024px)')
     const updateVisibleCount = () => {
-      if (window.innerWidth < 768) {
-        setVisibleCount(1)
-      } else if (window.innerWidth < 1024) {
+      if (lgQuery.matches) {
+        setVisibleCount(3)
+      } else if (mdQuery.matches) {
         setVisibleCount(2)
       } else {
-        setVisibleCount(3)
+        setVisibleCount(1)
       }
     }
 
     updateVisibleCount()
-    window.addEventListener('resize', updateVisibleCount)
+    mdQuery.addEventListener('change', updateVisibleCount)
+    lgQuery.addEventListener('change', updateVisibleCount)
 
     return () => {
-      window.removeEventListener('resize', updateVisibleCount)
+      mdQuery.removeEventListener('change', updateVisibleCount)
+      lgQuery.removeEventListener('change', updateVisibleCount)
     }
   }, [])
 

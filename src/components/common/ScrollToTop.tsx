@@ -8,7 +8,8 @@ export function ScrollToTop() {
 
   useEffect(() => {
     const handler = () => setVisible(window.scrollY > 500)
-    window.addEventListener('scroll', handler)
+    handler()
+    window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
   }, [])
 

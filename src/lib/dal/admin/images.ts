@@ -1,16 +1,28 @@
 'use server'
 
+import { requireAdmin } from '@/lib/auth/require-admin'
 import { createClient } from '@/lib/supabase/server'
 import { slugify } from '@/lib/utils'
 
 const BUCKET_NAME = 'Image'
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
-const ALLOWED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]
+const EXTENSION_BY_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+
+function sanitizeStorageFolder(rawFolder: string): string {
+  const cleaned = rawFolder
+    .replace(/\\/g, '/')
+    .split('/')
+    .map(segment => segment.replace(/[^a-zA-Z0-9_-]/g, ''))
+    .filter(Boolean)
+    .join('/')
+
+  return cleaned || 'uploads'
+}
 
 /**
  * Uploads an image file to Supabase Storage from the server.
@@ -23,7 +35,9 @@ export async function uploadFileToStorage(
   file: File,
   folder: string
 ): Promise<{ url?: string; error?: string }> {
-  if (file.size === 0) {
+  await requireAdmin()
+
+  if (!file || file.size === 0) {
     return {
       error: 'Please select an image file.',
     }
@@ -35,30 +49,22 @@ export async function uploadFileToStorage(
     }
   }
 
-  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+  const ext = EXTENSION_BY_MIME[file.type]
+  if (!ext) {
     return {
       error: 'Only JPG, PNG, and WebP images are allowed.',
     }
   }
 
-  const ext =
-    file.name.split('.').pop()?.toLowerCase() || 'jpg'
-
-  const slug =
-    slugify(
-      file.name.replace(/\.[^.]+$/, '')
-    ) || 'image'
-
-  const path =
-    `${folder}/${slug}-${Date.now()}.${ext}`
+  const safeFolder = sanitizeStorageFolder(folder)
+  const slug = slugify(file.name.replace(/\.[^.]+$/, '')) || 'image'
+  const storagePath = `${safeFolder}/${slug}-${Date.now()}.${ext}`
 
   const supabase = await createClient()
 
-  const {
-    error: uploadError,
-  } = await supabase.storage
+  const { error: uploadError } = await supabase.storage
     .from(BUCKET_NAME)
-    .upload(path, file, {
+    .upload(storagePath, file, {
       cacheControl: '3600',
       upsert: false,
       contentType: file.type,
@@ -70,11 +76,9 @@ export async function uploadFileToStorage(
     }
   }
 
-  const {
-    data: publicUrl,
-  } = supabase.storage
+  const { data: publicUrl } = supabase.storage
     .from(BUCKET_NAME)
-    .getPublicUrl(path)
+    .getPublicUrl(storagePath)
 
   return {
     url: publicUrl.publicUrl,

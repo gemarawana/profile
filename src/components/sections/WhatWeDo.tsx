@@ -41,10 +41,10 @@ function ActivityCard({ act, className, style }: { act: Activity; className?: st
         style={{ background: 'linear-gradient(to top, rgba(var(--color-dark-bg-rgb, 22, 11, 11), 0.92), rgba(var(--color-dark-bg-rgb, 22, 11, 11), 0.1) 60%, transparent)' }}
       >
         <h3 className="font-display font-black text-lg md:text-xl text-white mb-1.5">{act.title}</h3>
-        <p className="text-xs text-white/70 mb-3" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{act.sub}</p>
+        <p className="text-xs text-white/70 mb-3" style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}>{act.sub}</p>
         <span
           className="text-xs font-bold text-white/60 group-hover:text-white transition-all duration-300 inline-flex items-center gap-1.5 group-hover:gap-2.5"
-          style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}
         >
           Explore
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="inline-block ml-1" aria-hidden>

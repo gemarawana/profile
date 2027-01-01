@@ -18,6 +18,22 @@ export default async function Page({
   const limit = Number(sp.limit || 10)
 
   const { data, count } = await adminList('articles', {
+    columns: [
+      'id',
+      'title',
+      'slug',
+      'excerpt',
+      'category',
+      'author_name',
+      'publication_date',
+      'read_time',
+      'image_url',
+      'is_featured',
+      'is_published',
+      'division_id',
+      'created_at',
+      'updated_at',
+    ],
     search: sp.q,
     searchColumns: ['title', 'slug', 'category', 'author_name'],
     page,

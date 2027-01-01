@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { adminCount } from '@/lib/dal/admin'
 import { createClient } from '@/lib/supabase/server'
 import { Breadcrumb, PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,14 +16,23 @@ const STAT_CARDS = [
 ]
 
 export default async function AdminDashboardPage() {
-  const counts = await Promise.all(STAT_CARDS.map(c => adminCount(c.table)))
-
   const supabase = await createClient()
-  const { data: recentArticles } = await supabase
-    .from('articles')
-    .select('id, title, is_published, updated_at')
-    .order('updated_at', { ascending: false })
-    .limit(5)
+
+  const [counts, { data: recentArticles }] = await Promise.all([
+    Promise.all(
+      STAT_CARDS.map(async c => {
+        const { count } = await supabase
+          .from(c.table)
+          .select('*', { count: 'exact', head: true })
+        return count ?? 0
+      })
+    ),
+    supabase
+      .from('articles')
+      .select('id, title, is_published, updated_at')
+      .order('updated_at', { ascending: false })
+      .limit(5),
+  ])
 
   return (
     <div>

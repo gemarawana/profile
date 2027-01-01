@@ -1,4 +1,6 @@
+import { cache } from 'react'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/types/database.types'
 import * as mappers from '@/lib/mappers'
 import { DEFAULT_THEME_COLOR, normalizeThemeColor, type ThemeColorConfig } from '@/lib/theme'
 import {
@@ -7,7 +9,15 @@ import {
   type SectionContentsConfig,
 } from '@/lib/section-contents'
 
-async function createClient() {
+const ARTICLE_LIST_COLUMNS =
+  'id, title, excerpt, category, publication_date, read_time, author_name, image_url, slug, is_featured, is_published, division_id, created_at, updated_at' as const
+
+type PublicSupabaseClient = ReturnType<typeof createSupabaseClient>
+
+let cachedClient: PublicSupabaseClient | null = null
+let cachedClientKey = ''
+
+async function createClient(): Promise<PublicSupabaseClient | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
@@ -16,11 +26,17 @@ async function createClient() {
     return null
   }
 
-  return createSupabaseClient(url, key, {
-    auth: {
-      persistSession: false,
-    },
-  })
+  const nextKey = `${url}::${key}`
+  if (!cachedClient || cachedClientKey !== nextKey) {
+    cachedClient = createSupabaseClient(url, key, {
+      auth: {
+        persistSession: false,
+      },
+    })
+    cachedClientKey = nextKey
+  }
+
+  return cachedClient
 }
 
 function handleQueryError(error: unknown, context: string): never {
@@ -157,18 +173,55 @@ export async function getMemberStories() {
   return data.map(mappers.mapStory)
 }
 
-export async function getArticles() {
+export const getArticles = cache(async () => {
   const supabase = await createClient()
   if (!supabase) return []
 
   const { data, error } = await supabase
     .from('articles')
-    .select('*')
+    .select(ARTICLE_LIST_COLUMNS)
     .eq('is_published', true)
     .order('publication_date', { ascending: false })
 
   if (error) {
     handleQueryError(error, 'getArticles')
+  }
+
+  return data.map(mappers.mapArticle)
+})
+
+export async function getPublishedArticleSlugs(): Promise<string[]> {
+  const supabase = await createClient()
+  if (!supabase) return []
+
+  const { data, error } = await supabase
+    .from('articles')
+    .select('slug')
+    .eq('is_published', true)
+
+  if (error) {
+    handleQueryError(error, 'getPublishedArticleSlugs')
+  }
+
+  return ((data ?? []) as Pick<Database['public']['Tables']['articles']['Row'], 'slug'>[])
+    .map(row => row.slug)
+    .filter(Boolean)
+}
+
+export async function getRelatedArticlesBySlug(excludeSlug: string, limit = 3) {
+  const supabase = await createClient()
+  if (!supabase) return []
+
+  const { data, error } = await supabase
+    .from('articles')
+    .select(ARTICLE_LIST_COLUMNS)
+    .eq('is_published', true)
+    .neq('slug', excludeSlug)
+    .order('publication_date', { ascending: false })
+    .limit(limit)
+
+  if (error) {
+    handleQueryError(error, 'getRelatedArticlesBySlug')
   }
 
   return data.map(mappers.mapArticle)
@@ -180,7 +233,7 @@ export async function getFeaturedArticle() {
 
   const { data, error } = await supabase
     .from('articles')
-    .select('*')
+    .select(ARTICLE_LIST_COLUMNS)
     .eq('is_featured', true)
     .eq('is_published', true)
     .limit(1)
@@ -193,7 +246,7 @@ export async function getFeaturedArticle() {
   if (!data) {
     const { data: latest, error: latestError } = await supabase
       .from('articles')
-      .select('*')
+      .select(ARTICLE_LIST_COLUMNS)
       .eq('is_published', true)
       .order('publication_date', { ascending: false })
       .limit(1)
@@ -209,7 +262,7 @@ export async function getFeaturedArticle() {
   return mappers.mapArticle(data)
 }
 
-export async function getArticleBySlug(slug: string) {
+export const getArticleBySlug = cache(async (slug: string) => {
   const supabase = await createClient()
   if (!supabase) return null
 
@@ -226,7 +279,7 @@ export async function getArticleBySlug(slug: string) {
   }
 
   return mappers.mapArticle(data)
-}
+})
 
 export async function getOrganizationDivisions() {
   const supabase = await createClient()
@@ -309,28 +362,36 @@ export async function getImpactStatistics() {
     handleQueryError(error, 'getImpactStatistics')
   }
 
-  return data.map(row => ({
+  return ((data ?? []) as Database['public']['Tables']['impact_statistics']['Row'][]).map(row => ({
     value: row.stat_value,
     label: row.label,
     suffix: row.stat_suffix,
   }))
 }
 
-export async function getSiteSettings(key: string): Promise<unknown> {
+const fetchAllSiteSettingsMap = cache(async (): Promise<Map<string, unknown>> => {
   const supabase = await createClient()
-  if (!supabase) return null
+  if (!supabase) return new Map()
 
   const { data, error } = await supabase
     .from('site_settings')
-    .select('*')
-    .eq('key', key)
-    .maybeSingle()
+    .select('key, value')
 
   if (error) {
     handleQueryError(error, 'getSiteSettings')
   }
 
-  return data?.value ?? null
+  const map = new Map<string, unknown>()
+  const rows = (data ?? []) as Pick<Database['public']['Tables']['site_settings']['Row'], 'key' | 'value'>[]
+  for (const row of rows) {
+    map.set(row.key, row.value)
+  }
+  return map
+})
+
+export async function getSiteSettings(key: string): Promise<unknown> {
+  const map = await fetchAllSiteSettingsMap()
+  return map.get(key) ?? null
 }
 
 export async function getThemeColor(): Promise<ThemeColorConfig> {

@@ -73,7 +73,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
 
         <div className="relative z-10 h-full w-full px-4 sm:px-5 md:px-6 lg:px-8 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group" aria-label="Gemarawana home">
-            <Image src="/gemarawana_color.png" alt="Gemarawana logo" width={40} height={40} className="w-10 h-10" />
+            <Image src="/gemarawana_color.png" alt="Gemarawana logo" width={40} height={40} sizes="40px" className="w-10 h-10" />
             <div className="flex flex-col leading-[0.8]">
               <span
                 className="font-display font-black text-lg tracking-widest uppercase"
@@ -104,7 +104,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
                     rel="noopener noreferrer"
                     role="menuitem"
                     className="text-sm font-semibold transition-colors duration-200 py-1"
-                    style={{ color: C.textSub, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                    style={{ color: C.textSub, fontFamily: 'var(--font-jakarta), sans-serif' }}
                     onMouseEnter={e => (e.currentTarget.style.color = C.crimson)}
                     onMouseLeave={e => (e.currentTarget.style.color = C.textSub)}
                   >
@@ -119,7 +119,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
                   href={resolvedHref}
                   role="menuitem"
                   className="text-sm font-semibold transition-colors duration-200 py-1"
-                  style={{ color: C.textSub, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ color: C.textSub, fontFamily: 'var(--font-jakarta), sans-serif' }}
                   onMouseEnter={e => (e.currentTarget.style.color = C.crimson)}
                   onMouseLeave={e => (e.currentTarget.style.color = C.textSub)}
                 >
@@ -139,7 +139,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
               style={{
                 background: C.crimson,
                 color: '#fff',
-                fontFamily: 'Plus Jakarta Sans, sans-serif',
+                fontFamily: 'var(--font-jakarta), sans-serif',
                 boxShadow: '0 4px 16px rgba(var(--theme-primary-rgb, 139, 29, 29), 0.28)',
               }}
               onMouseEnter={e => {
@@ -215,7 +215,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-3 px-4 rounded-xl text-base font-semibold transition-colors duration-200"
-                  style={{ color: C.text, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ color: C.text, fontFamily: 'var(--font-jakarta), sans-serif' }}
                   onMouseEnter={e => { e.currentTarget.style.background = C.crimsonAlpha; e.currentTarget.style.color = C.crimson }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = C.text }}
                   onClick={() => setMenuOpen(false)}
@@ -230,7 +230,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
                 key={l.label}
                 href={resolvedHref}
                 className="py-3 px-4 rounded-xl text-base font-semibold transition-colors duration-200"
-                style={{ color: C.text, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                style={{ color: C.text, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 onMouseEnter={e => { e.currentTarget.style.background = C.crimsonAlpha; e.currentTarget.style.color = C.crimson }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = C.text }}
                 onClick={() => setMenuOpen(false)}
@@ -244,7 +244,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
             target={isExternal ? '_blank' : undefined}
             rel={isExternal ? 'noopener noreferrer' : undefined}
             className="mt-2 flex items-center justify-center gap-2 px-6 py-3.5 btn-primer text-sm font-bold tracking-wider"
-            style={{ background: C.crimson, color: '#fff', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+            style={{ background: C.crimson, color: '#fff', fontFamily: 'var(--font-jakarta), sans-serif' }}
             onClick={e => {
               if (!hasJoinUrl) {
                 e.preventDefault()

@@ -1,16 +1,14 @@
-'use client'
-
+import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { Container } from '@/components/ui/Container'
 import { C } from '@/lib/constants'
 
 type LinkItem = { label: string; href: string }
 
-function getResolvedHref(href: string, pathname: string) {
+function getResolvedHref(href: string) {
   if (!href || href === '#') return '/'
   if (href.startsWith('#')) {
-    return pathname === '/' ? href : `/${href}`
+    return `/${href}`
   }
   return href
 }
@@ -24,7 +22,6 @@ export function Footer({
   contact?: LinkItem[]
   socials?: LinkItem[]
 }) {
-  const pathname = usePathname()
   const contactLinks = contact ?? navigation ?? []
 
   return (
@@ -38,7 +35,7 @@ export function Footer({
           {/* Brand */}
           <div className="max-w-xs">
             <Link href="/" className="flex items-center gap-3 mb-4 group" aria-label="Gemarawana home">
-              <img src="/gemarawana_white.png" alt="Gemarawana logo" className="w-10 h-10" />
+              <Image src="/gemarawana_white.png" alt="Gemarawana logo" width={40} height={40} sizes="40px" className="w-10 h-10" />
               <span
                 className="font-display font-black text-base tracking-widest uppercase text-white"
                 style={{ letterSpacing: '0.14em' }}
@@ -46,7 +43,7 @@ export function Footer({
                 GEMARAWANA
               </span>
             </Link>
-            <p className="text-base font-semibold mb-2 text-gray-100" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+            <p className="text-base font-semibold mb-2 text-gray-100" style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}>
               Mapala Telkom University
             </p>
             <p className="text-sm leading-relaxed text-gray-300">
@@ -59,13 +56,13 @@ export function Footer({
             <div>
               <p
                 className="text-xs font-bold tracking-widest uppercase mb-5 text-gray-100"
-                style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}
               >
                 Contact
               </p>
               <nav className="flex flex-col gap-3" aria-label="Footer contact">
                 {contactLinks.map(l => {
-                  const resolvedHref = getResolvedHref(l.href, pathname)
+                  const resolvedHref = getResolvedHref(l.href)
                   const isExternal = resolvedHref.startsWith('http')
 
                   if (isExternal) {
@@ -76,7 +73,7 @@ export function Footer({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-gray-300 hover:text-white transition-colors duration-200"
-                        style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                        style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}
                       >
                         {l.label}
                       </a>
@@ -88,7 +85,7 @@ export function Footer({
                       key={l.label}
                       href={resolvedHref}
                       className="text-sm text-gray-300 hover:text-white transition-colors duration-200"
-                      style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                      style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}
                     >
                       {l.label}
                     </Link>
@@ -99,7 +96,7 @@ export function Footer({
             <div>
               <p
                 className="text-xs font-bold tracking-widest uppercase mb-5 text-gray-100"
-                style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}
               >
                 Social
               </p>
@@ -112,7 +109,7 @@ export function Footer({
                     rel="noopener noreferrer"
                     className="text-sm text-gray-300 hover:text-white transition-colors duration-200"
                     style={{
-                      fontFamily: 'Plus Jakarta Sans, sans-serif',
+                      fontFamily: 'var(--font-jakarta), sans-serif',
                     }}
                   >
                     {s.label}

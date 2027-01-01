@@ -64,7 +64,7 @@ export function RecruitmentCTA({
           style={{ opacity: visible ? 1 : 0, transform: visible ? 'none' : 'translateY(40px)' }}
         >
           {copy.badge && (
-            <p className="text-xs font-bold tracking-widest uppercase mb-6" style={{ color: C.primaryBright, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+            <p className="text-xs font-bold tracking-widest uppercase mb-6" style={{ color: C.primaryBright, fontFamily: 'var(--font-jakarta), sans-serif' }}>
               {copy.badge}
             </p>
           )}
@@ -94,7 +94,7 @@ export function RecruitmentCTA({
               target={isExternal ? '_blank' : undefined}
               rel={isExternal ? 'noopener noreferrer' : undefined}
               className="inline-flex items-center gap-2 px-9 py-4 btn-primer text-base font-bold tracking-wide transition-all duration-200 hover:scale-105 active:scale-95"
-              style={{ background: C.crimson, color: '#fff', fontFamily: 'Plus Jakarta Sans, sans-serif', boxShadow: '0 4px 32px rgba(var(--theme-primary-rgb, 139, 29, 29), 0.5)' }}
+              style={{ background: C.crimson, color: '#fff', fontFamily: 'var(--font-jakarta), sans-serif', boxShadow: '0 4px 32px rgba(var(--theme-primary-rgb, 139, 29, 29), 0.5)' }}
               onClick={e => {
                 if (!hasJoinUrl) {
                   e.preventDefault()
@@ -111,7 +111,7 @@ export function RecruitmentCTA({
             <a
               href="#faq"
               className="inline-flex items-center gap-2 px-9 py-4 btn-primer text-base font-semibold border transition-all duration-200 hover:bg-white/10"
-              style={{ borderColor: 'rgba(250,245,245,0.25)', color: C.onDark, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+              style={{ borderColor: 'rgba(250,245,245,0.25)', color: C.onDark, fontFamily: 'var(--font-jakarta), sans-serif' }}
               onClick={e => {
                 e.preventDefault()
                 openModal({ title: 'Ask Us Anything', message: 'Send us your questions — this contact form will be available soon.' })

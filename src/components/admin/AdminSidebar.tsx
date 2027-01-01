@@ -19,6 +19,7 @@ export function AdminSidebar({ email }: { email: string }) {
     setSigningOut(true)
     const supabase = createClient()
     await supabase.auth.signOut()
+    await fetch('/api/admin/session', { method: 'DELETE' }).catch(() => undefined)
     router.replace('/admin/login')
     router.refresh()
   }

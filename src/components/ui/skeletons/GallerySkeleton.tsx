@@ -4,8 +4,6 @@ import { SectionHeaderSkeleton } from './SectionHeaderSkeleton'
 import { C } from '@/lib/constants'
 
 export function GallerySkeleton({ count = 8 }: { count?: number }) {
-  const heights = ['h-[210px]', 'h-[210px]', 'h-[210px] md:h-[436px] md:row-span-2', 'h-[210px]']
-
   return (
     <Section id="galeri-skeleton" style={{ background: C.warmWhite }}>
       <SectionHeaderSkeleton align="center" />

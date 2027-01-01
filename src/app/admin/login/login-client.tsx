@@ -11,6 +11,8 @@ export default function AdminLoginPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const next = searchParams.get('next') || '/admin'
+  const reason = searchParams.get('reason')
+  const isSessionExpired = reason === 'session_expired'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,6 +33,14 @@ export default function AdminLoginPage() {
       return
     }
 
+    const sessionRes = await fetch('/api/admin/session', { method: 'POST' })
+    if (!sessionRes.ok) {
+      await supabase.auth.signOut({ scope: 'local' })
+      setError('Gagal memulai sesi admin. Silakan login kembali.')
+      setLoading(false)
+      return
+    }
+
     router.replace(next.startsWith('/admin') ? next : '/admin')
     router.refresh()
   }
@@ -43,6 +53,14 @@ export default function AdminLoginPage() {
           <p className="mt-1 text-sm text-[#6B5A5A]">Sign in to manage Gemarawana content.</p>
         </CardHeader>
         <CardContent>
+          {isSessionExpired && !error && (
+            <p
+              className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+              role="status"
+            >
+              Sesi login Anda telah habis. Silakan login kembali untuk melanjutkan.
+            </p>
+          )}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <Label htmlFor="email">Email</Label>

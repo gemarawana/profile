@@ -1,5 +1,25 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  isAdminSessionExpired,
+} from '@/lib/auth/session'
+
+function copyCookies(from: NextResponse, to: NextResponse) {
+  from.cookies.getAll().forEach(cookie => {
+    to.cookies.set(cookie)
+  })
+}
+
+function clearSessionCookie(res: NextResponse) {
+  res.cookies.set(ADMIN_SESSION_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  })
+}
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -34,15 +54,42 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const isAdminRoute = pathname.startsWith('/admin')
   const isLoginRoute = pathname === '/admin/login'
+  const rawSessionExp = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value
+  const sessionExpired = isAdminSessionExpired(rawSessionExp)
+
+  if (isAdminRoute && isAuthenticated && sessionExpired) {
+    await supabase.auth.signOut({ scope: 'local' })
+
+    if (!isLoginRoute) {
+      const redirectUrl = request.nextUrl.clone()
+      redirectUrl.pathname = '/admin/login'
+      redirectUrl.searchParams.set('reason', 'session_expired')
+      redirectUrl.searchParams.set('next', pathname)
+      const redirectResponse = NextResponse.redirect(redirectUrl)
+      copyCookies(response, redirectResponse)
+      clearSessionCookie(redirectResponse)
+      return redirectResponse
+    }
+
+    clearSessionCookie(response)
+    return response
+  }
 
   if (isAdminRoute && !isLoginRoute && !isAuthenticated) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = '/admin/login'
+    if (rawSessionExp !== undefined) {
+      redirectUrl.searchParams.set('reason', 'session_expired')
+    }
     redirectUrl.searchParams.set('next', pathname)
-    return NextResponse.redirect(redirectUrl)
+    const redirectResponse = NextResponse.redirect(redirectUrl)
+    if (rawSessionExp !== undefined) {
+      clearSessionCookie(redirectResponse)
+    }
+    return redirectResponse
   }
 
-  if (isLoginRoute && isAuthenticated) {
+  if (isLoginRoute && isAuthenticated && !sessionExpired) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = '/admin'
     redirectUrl.search = ''

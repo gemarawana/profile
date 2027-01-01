@@ -1,0 +1,25 @@
+# ==========================================
+# Gemarawana - Robots.txt
+# https://www.gemarawana.or.id
+# ==========================================
+
+User-agent: *
+
+# Allow public website content
+Allow: /
+
+# Block private and administrative areas
+Disallow: /admin/
+Disallow: /administrator/
+Disallow: /login/
+Disallow: /register/
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /search/
+
+# Block unnecessary system files
+Disallow: /cgi-bin/
+Disallow: /tmp/
+
+# Sitemap location
+Sitemap: https://www.gemarawana.or.id/sitemap.xml

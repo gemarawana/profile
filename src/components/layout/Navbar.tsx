@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useModal } from '@/components/ui/ModalProvider'
@@ -72,7 +73,7 @@ export function Navbar({ links, joinUrl }: NavbarProps) {
 
         <div className="relative z-10 h-full w-full px-4 sm:px-5 md:px-6 lg:px-8 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group" aria-label="Gemarawana home">
-            <img src="/gemarawana_color.png" alt="Gemarawana logo" className="w-10 h-10" />
+            <Image src="/gemarawana_color.png" alt="Gemarawana logo" width={40} height={40} className="w-10 h-10" />
             <div className="flex flex-col leading-[0.8]">
               <span
                 className="font-display font-black text-lg tracking-widest uppercase"

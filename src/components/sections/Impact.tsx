@@ -21,7 +21,7 @@ function ImpactStat({ value, label, suffix = '+' }: { value: number; label: stri
       </span>
       <span
         className="text-xs font-bold mt-4 uppercase tracking-widest leading-relaxed"
-        style={{ color: C.onDarkFaint, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+        style={{ color: C.onDarkFaint, fontFamily: 'var(--font-jakarta), sans-serif' }}
       >
         {label}
       </span>

@@ -15,7 +15,7 @@ function StatCounter({ value, label, suffix = '+' }: { value: number; label: str
       <span className="font-display font-black leading-none" style={{ fontSize: 'clamp(2.5rem, 4vw, 3.75rem)', color: C.crimson }}>
         {count}{suffix}
       </span>
-      <span className="text-sm font-medium mt-2" style={{ color: C.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{label}</span>
+      <span className="text-sm font-medium mt-2" style={{ color: C.muted, fontFamily: 'var(--font-jakarta), sans-serif' }}>{label}</span>
     </div>
   )
 }
@@ -39,7 +39,7 @@ export function Introduction({
         {/* Text side */}
         <div>
           {copy.badge && (
-            <p className="text-xs font-bold tracking-widest uppercase mb-4" style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+            <p className="text-xs font-bold tracking-widest uppercase mb-4" style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}>
               {copy.badge}
             </p>
           )}
@@ -98,7 +98,7 @@ export function Introduction({
             style={{ background: C.crimson, color: '#fff', boxShadow: '0 12px 40px rgba(var(--theme-primary-rgb, 139, 29, 29), 0.4)' }}
           >
             <div className="font-display font-black text-4xl leading-none">{new Date().getFullYear() - 2008}</div>
-            <div className="text-xs font-semibold mt-2 uppercase tracking-wider opacity-90" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+            <div className="text-xs font-semibold mt-2 uppercase tracking-wider opacity-90" style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}>
               Years of<br />Adventure
             </div>
           </div>

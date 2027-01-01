@@ -99,7 +99,7 @@ function Track({
               <p className="font-display font-bold text-base leading-tight" style={{ color: C.text }}>
                 {member.name}
               </p>
-              <p className="text-xs mt-1.5 font-bold" style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              <p className="text-xs mt-1.5 font-bold" style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}>
                 {member.role}
               </p>
               <p className="text-xs mt-1" style={{ color: C.muted }}>
@@ -137,17 +137,14 @@ export function Organization({
 
   /* Responsive visible cards */
   useEffect(() => {
+    const mdQuery = window.matchMedia('(min-width: 768px)')
     const updateVisibleCount = () => {
-      if (window.innerWidth < 768) {
-        setVisibleCount(2)
-      } else {
-        setVisibleCount(4)
-      }
+      setVisibleCount(mdQuery.matches ? 4 : 2)
     }
 
     updateVisibleCount()
-    window.addEventListener('resize', updateVisibleCount)
-    return () => window.removeEventListener('resize', updateVisibleCount)
+    mdQuery.addEventListener('change', updateVisibleCount)
+    return () => mdQuery.removeEventListener('change', updateVisibleCount)
   }, [])
 
   useEffect(() => {

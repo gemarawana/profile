@@ -7,7 +7,12 @@ import { Footer } from '@/components/layout/Footer'
 import { ScrollToTop } from '@/components/common/ScrollToTop'
 import { Container } from '@/components/ui/Container'
 import { C } from '@/lib/constants'
-import { getArticleBySlug, getArticles, getSiteSettings } from '@/lib/dal'
+import {
+  getArticleBySlug,
+  getPublishedArticleSlugs,
+  getRelatedArticlesBySlug,
+  getSiteSettings,
+} from '@/lib/dal'
 import { ShareArticleModal } from '@/components/articles/ShareArticleModal'
 
 type LinkItem = { label: string; href: string }
@@ -19,6 +24,15 @@ type Props = {
 function formatDate(dateStr?: string | null) {
   if (!dateStr) return ''
   return dateStr.slice(0, 10)
+}
+
+export async function generateStaticParams() {
+  try {
+    const slugs = await getPublishedArticleSlugs()
+    return slugs.map(slug => ({ slug }))
+  } catch {
+    return []
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,9 +58,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticleDetailPage({ params }: Props) {
   const { slug } = await params
-  const [article, allArticles, navLinks, footerNavigation, footerSocials, joinUrl] = await Promise.all([
+  const [article, otherArticles, navLinks, footerNavigation, footerSocials, joinUrl] = await Promise.all([
     getArticleBySlug(slug),
-    getArticles(),
+    getRelatedArticlesBySlug(slug, 3),
     getSiteSettings('nav_links'),
     getSiteSettings('contact'),
     getSiteSettings('footer_socials'),
@@ -56,11 +70,6 @@ export default async function ArticleDetailPage({ params }: Props) {
   if (!article) {
     notFound()
   }
-
-  // Related / other articles
-  const otherArticles = allArticles
-    .filter((a) => a.id !== article.id)
-    .slice(0, 3)
 
   // Check if content is HTML format or plain text paragraphs
   const hasHtml = /<[a-z][\s\S]*>/i.test(article.content || '')
@@ -100,14 +109,14 @@ export default async function ArticleDetailPage({ params }: Props) {
               <div className="flex flex-wrap items-center gap-3 mb-4">
                 <span
                   className="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-white"
-                  style={{ background: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ background: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   {article.category}
                 </span>
 
                 <div
                   className="flex items-center gap-2 text-xs font-semibold text-gray-500"
-                  style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   <span>{formatDate(article.date)}</span>
                   {article.readTime && (

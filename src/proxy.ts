@@ -22,6 +22,11 @@ function clearSessionCookie(res: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+  if (!pathname.startsWith('/admin')) {
+    return NextResponse.next({ request })
+  }
+
   let response = NextResponse.next({ request })
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -51,8 +56,7 @@ export async function proxy(request: NextRequest) {
   const { data: claimsData } = await supabase.auth.getClaims()
   const isAuthenticated = Boolean(claimsData?.claims)
 
-  const pathname = request.nextUrl.pathname
-  const isAdminRoute = pathname.startsWith('/admin')
+  const isAdminRoute = true
   const isLoginRoute = pathname === '/admin/login'
   const rawSessionExp = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value
   const sessionExpired = isAdminSessionExpired(rawSessionExp)
@@ -100,7 +104,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|api/error-illustration|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  matcher: ['/admin', '/admin/:path*'],
 }

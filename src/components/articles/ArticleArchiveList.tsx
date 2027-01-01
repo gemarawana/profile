@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useDeferredValue } from 'react'
 import { SmoothImage } from '@/components/ui/SmoothImage'
 import Link from 'next/link'
 import { C } from '@/lib/constants'
@@ -16,6 +16,7 @@ export function ArticleArchiveList({ articles }: { articles: NewsArticle[] }) {
   const [itemsPerPage, setItemsPerPage] = useState<number>(10)
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [searchQuery, setSearchQuery] = useState<string>('')
+  const deferredSearchQuery = useDeferredValue(searchQuery)
 
   // Extract unique categories and counts
   const categories = useMemo(() => {
@@ -30,25 +31,26 @@ export function ArticleArchiveList({ articles }: { articles: NewsArticle[] }) {
 
   // Filtered articles
   const filteredArticles = useMemo(() => {
+    const normalizedQuery = deferredSearchQuery.trim().toLowerCase()
     return articles.filter((art) => {
       const matchCategory =
         selectedCategory === 'all' ||
         art.category.toLowerCase() === selectedCategory.toLowerCase()
 
       const matchSearch =
-        searchQuery.trim() === '' ||
-        art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.author.toLowerCase().includes(searchQuery.toLowerCase())
+        normalizedQuery === '' ||
+        art.title.toLowerCase().includes(normalizedQuery) ||
+        art.excerpt.toLowerCase().includes(normalizedQuery) ||
+        art.author.toLowerCase().includes(normalizedQuery)
 
       return matchCategory && matchSearch
     })
-  }, [articles, selectedCategory, searchQuery])
+  }, [articles, selectedCategory, deferredSearchQuery])
 
   // Reset page when category or search changes
   useEffect(() => {
     setCurrentPage(1)
-  }, [selectedCategory, searchQuery, itemsPerPage])
+  }, [selectedCategory, deferredSearchQuery, itemsPerPage])
 
   // Pagination calculation
   const totalItems = filteredArticles.length
@@ -158,7 +160,7 @@ export function ArticleArchiveList({ articles }: { articles: NewsArticle[] }) {
                 }`}
                 style={{
                   background: isActive ? C.crimson : undefined,
-                  fontFamily: 'Plus Jakarta Sans, sans-serif',
+                  fontFamily: 'var(--font-jakarta), sans-serif',
                 }}
               >
                 <span>{cat.name}</span>
@@ -215,7 +217,7 @@ export function ArticleArchiveList({ articles }: { articles: NewsArticle[] }) {
                       style={{
                         background: 'rgba(var(--color-dark-bg-rgb, 22, 11, 11), 0.85)',
                         backdropFilter: 'blur(4px)',
-                        fontFamily: 'Plus Jakarta Sans, sans-serif',
+                        fontFamily: 'var(--font-jakarta), sans-serif',
                       }}
                     >
                       {art.category}
@@ -226,7 +228,7 @@ export function ArticleArchiveList({ articles }: { articles: NewsArticle[] }) {
                 <div className="p-6">
                   <div
                     className="flex items-center gap-2 text-[11px] font-bold mb-2.5"
-                    style={{ color: C.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                    style={{ color: C.muted, fontFamily: 'var(--font-jakarta), sans-serif' }}
                   >
                     <span>{formatDate(art.date)}</span>
                     {art.readTime && (
@@ -252,7 +254,7 @@ export function ArticleArchiveList({ articles }: { articles: NewsArticle[] }) {
 
               <div
                 className="p-6 pt-0 flex items-center justify-between text-xs font-bold"
-                style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}
               >
                 <span className="text-[11px] font-normal" style={{ color: C.muted }}>
                   {art.author}

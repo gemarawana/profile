@@ -7,18 +7,32 @@ export function useCounter(target: number, active: boolean, duration = 1800) {
 
   useEffect(() => {
     if (!active) return
-    let start = 0
-    const step = Math.ceil(target / (duration / 16))
-    const timer = setInterval(() => {
-      start += step
-      if (start >= target) {
-        setCount(target)
-        clearInterval(timer)
-      } else {
-        setCount(start)
+    if (target <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(target)
+      return
+    }
+
+    let rafId = 0
+    let startTime: number | null = null
+    let lastValue = -1
+
+    const tick = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp
+      const progress = Math.min(1, (timestamp - startTime) / duration)
+      const nextValue = Math.round(progress * target)
+
+      if (nextValue !== lastValue) {
+        lastValue = nextValue
+        setCount(nextValue)
       }
-    }, 16)
-    return () => clearInterval(timer)
+
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick)
+      }
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(rafId)
   }, [active, target, duration])
 
   return count

@@ -29,7 +29,7 @@ export function SectionHeading({
           {eyebrow && (
             <p
               className="text-xs font-bold tracking-widest uppercase mb-3"
-              style={{ color: eyebrowColor, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+              style={{ color: eyebrowColor, fontFamily: 'var(--font-jakarta), sans-serif' }}
             >
               {eyebrow}
             </p>
@@ -58,7 +58,7 @@ export function SectionHeading({
       {eyebrow && (
         <p
           className="text-xs font-bold tracking-widest uppercase mb-3"
-          style={{ color: eyebrowColor, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          style={{ color: eyebrowColor, fontFamily: 'var(--font-jakarta), sans-serif' }}
         >
           {eyebrow}
         </p>

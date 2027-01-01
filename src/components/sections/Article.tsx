@@ -1,5 +1,3 @@
-'use client'
-
 import { SmoothImage } from '@/components/ui/SmoothImage'
 import Link from 'next/link'
 import { Section } from '@/components/ui/Section'
@@ -86,12 +84,11 @@ export function Article({
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 60vw"
-                priority
               />
               <div className="absolute top-4 left-4 z-10">
                 <span
                   className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-white shadow-sm inline-block"
-                  style={{ background: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ background: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   {featured.category}
                 </span>
@@ -102,7 +99,7 @@ export function Article({
               <div>
                 <div
                   className="flex items-center gap-2 text-xs font-bold mb-4"
-                  style={{ color: C.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ color: C.muted, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   <span>{formatDate(featured.date)}</span>
                   {featured.readTime && (
@@ -131,13 +128,13 @@ export function Article({
               >
                 <span
                   className="text-xs font-semibold"
-                  style={{ color: C.textSub, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ color: C.textSub, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   {featured.author}
                 </span>
                 <span
                   className="text-xs font-bold inline-flex items-center gap-1.5 group-hover:gap-2.5 transition-all duration-300"
-                  style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   Baca Selengkapnya
                   <svg
@@ -193,7 +190,7 @@ export function Article({
                         style={{
                           background: 'rgba(var(--color-dark-bg-rgb, 22, 11, 11), 0.85)',
                           backdropFilter: 'blur(4px)',
-                          fontFamily: 'Plus Jakarta Sans, sans-serif',
+                          fontFamily: 'var(--font-jakarta), sans-serif',
                         }}
                       >
                         {art.category}
@@ -204,7 +201,7 @@ export function Article({
                   <div className="p-6">
                     <div
                       className="flex items-center gap-2 text-[11px] font-bold mb-2.5"
-                      style={{ color: C.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                      style={{ color: C.muted, fontFamily: 'var(--font-jakarta), sans-serif' }}
                     >
                       <span>{formatDate(art.date)}</span>
                       {art.readTime && (
@@ -230,7 +227,7 @@ export function Article({
 
                 <div
                   className="p-6 pt-0 flex items-center justify-between text-xs font-bold"
-                  style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}
                 >
                   <span className="text-[11px] font-normal" style={{ color: C.muted }}>
                     {art.author}

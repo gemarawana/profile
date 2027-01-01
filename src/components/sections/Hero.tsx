@@ -10,10 +10,16 @@ import type { HeroSlide } from '@/types'
 export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroSectionContent }) {
   const copy = content ?? DEFAULT_SECTION_CONTENTS.hero
   const [slide, setSlide] = useState(0)
+  const [preloadOthers, setPreloadOthers] = useState(false)
 
   useEffect(() => {
+    if (slides.length <= 1) return
+    const preloadTimer = setTimeout(() => setPreloadOthers(true), 2000)
     const t = setInterval(() => setSlide(s => (s + 1) % slides.length), 5500)
-    return () => clearInterval(t)
+    return () => {
+      clearTimeout(preloadTimer)
+      clearInterval(t)
+    }
   }, [slides.length])
 
   return (
@@ -29,24 +35,30 @@ export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroS
       aria-label="Hero section"
     >
       {/* Slide images */}
-      {slides.map((s, i) => (
-        <div
-          key={i}
-          className="absolute inset-0 transition-opacity duration-1200"
-          style={{ opacity: i === slide ? 1 : 0, transitionDuration: '1200ms' }}
-          aria-hidden={i !== slide}
-        >
-          <SmoothImage
-            src={s.img}
-            alt={s.label}
-            fill
-            priority={i === 0}
-            className="object-cover object-top"
-            style={{ filter: 'brightness(0.38)' }}
-            sizes="100vw"
-          />
-        </div>
-      ))}
+      {slides.map((s, i) => {
+        const shouldRenderImage = i === 0 || i === slide || preloadOthers
+        return (
+          <div
+            key={`${s.img}-${i}`}
+            className="absolute inset-0 transition-opacity duration-1200"
+            style={{ opacity: i === slide ? 1 : 0, transitionDuration: '1200ms' }}
+            aria-hidden={i !== slide}
+          >
+            {shouldRenderImage && (
+              <SmoothImage
+                src={s.img}
+                alt={s.label}
+                fill
+                priority={i === 0}
+                loading={i === 0 ? undefined : 'eager'}
+                className="object-cover object-top"
+                style={{ filter: 'brightness(0.38)' }}
+                sizes="100vw"
+              />
+            )}
+          </div>
+        )
+      })}
 
       {/* Overlays */}
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(var(--color-dark-bg-rgb, 22, 11, 11), 0.5) 0%, transparent 35%, rgba(var(--color-dark-bg-rgb, 22, 11, 11), 0.92) 100%)' }} />
@@ -62,7 +74,7 @@ export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroS
               color: 'rgba(250,245,245,0.9)',
               borderColor: 'rgba(255,255,255,0.2)',
               background: 'rgba(139,26,26,0.45)',
-              fontFamily: 'Plus Jakarta Sans, sans-serif',
+              fontFamily: 'var(--font-jakarta), sans-serif',
               backdropFilter: 'blur(8px)',
             }}
           >
@@ -108,7 +120,7 @@ export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroS
                 style={{
                   background: C.crimson,
                   color: '#fff',
-                  fontFamily: 'Plus Jakarta Sans, sans-serif',
+                  fontFamily: 'var(--font-jakarta), sans-serif',
                   boxShadow: '0 4px 24px rgba(139,26,26,0.5)',
                 }}
                 onClick={e => {
@@ -129,7 +141,7 @@ export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroS
                 style={{
                   borderColor: 'rgba(250,245,245,0.25)',
                   color: C.onDark,
-                  fontFamily: 'Plus Jakarta Sans, sans-serif',
+                  fontFamily: 'var(--font-jakarta), sans-serif',
                   backdropFilter: 'blur(8px)',
                 }}
               >
@@ -144,7 +156,7 @@ export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroS
               <div className="font-display font-black tabular-nums" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', color: 'rgba(250,245,245,0.18)', lineHeight: 1 }}>
                 {String(slide + 1).padStart(2, '0')}<span style={{ color: 'rgba(250,245,245,0.1)' }}> / {String(slides.length).padStart(2, '0')}</span>
               </div>
-              <div className="text-xs mt-1.5 font-bold tracking-widest uppercase" style={{ color: C.crimson, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              <div className="text-xs mt-1.5 font-bold tracking-widest uppercase" style={{ color: C.crimson, fontFamily: 'var(--font-jakarta), sans-serif' }}>
                 {slides[slide].desc}
               </div>
             </div>
@@ -166,7 +178,7 @@ export function Hero({ slides, content }: { slides: HeroSlide[]; content?: HeroS
                     }}
                   />
                   {i === slide && (
-                    <span className="text-xs font-semibold" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                    <span className="text-xs font-semibold" style={{ fontFamily: 'var(--font-jakarta), sans-serif' }}>
                       {s.label}
                     </span>
                   )}

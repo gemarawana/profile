@@ -116,12 +116,16 @@ export function mapStory(row: Database['public']['Tables']['member_stories']['Ro
   }
 }
 
-export function mapArticle(row: Database['public']['Tables']['articles']['Row']): NewsArticle {
+export type DbArticleSummary = Omit<Database['public']['Tables']['articles']['Row'], 'content'> & {
+  content?: string | null
+}
+
+export function mapArticle(row: DbArticleSummary): NewsArticle {
   return {
     id: row.id,
     title: row.title,
     excerpt: row.excerpt,
-    content: row.content,
+    content: row.content ?? null,
     category: row.category,
     date: row.publication_date,
     readTime: row.read_time,
